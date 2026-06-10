@@ -1,0 +1,235 @@
+{
+  "info": {
+    "name": "FirstClub Membership Program",
+    "description": "End-to-end collection for FirstClub membership plans, tiers, benefits, subscriptions, metrics, and discounts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "planId", "value": "" },
+    { "key": "tierId", "value": "" },
+    { "key": "benefitId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member@example.com\",\n  \"password\": \"Password@123\",\n  \"fullName\": \"FirstClub Member\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token', json.data.accessToken);",
+                  "pm.collectionVariables.set('userId', json.data.user.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@firstclub.local\",\n  \"password\": \"Admin@12345!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plans",
+      "item": [
+        {
+          "name": "Get Plans",
+          "request": { "method": "GET", "url": "{{baseUrl}}/plans?page=0&size=20&sort=createdAt,desc" }
+        },
+        {
+          "name": "Create Plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const json = pm.response.json();", "pm.collectionVariables.set('planId', json.data.id);"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Founders Monthly\",\n  \"duration\": \"MONTHLY\",\n  \"price\": 199,\n  \"currency\": \"INR\",\n  \"description\": \"Introductory monthly plan\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Activate Plan",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/plans/{{planId}}/activation",
+            "body": { "mode": "raw", "raw": "{\n  \"active\": true\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tiers",
+      "item": [
+        { "name": "Get Tiers", "request": { "method": "GET", "url": "{{baseUrl}}/tiers?page=0&size=20&sort=level,asc" } },
+        {
+          "name": "Create Tier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const json = pm.response.json();", "pm.collectionVariables.set('tierId', json.data.id);"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/tiers",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Diamond\",\n  \"level\": 4,\n  \"description\": \"Invite-only tier\"\n}" }
+          }
+        },
+        {
+          "name": "Add Tier Rule",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/tiers/{{tierId}}/rules",
+            "body": { "mode": "raw", "raw": "{\n  \"criterion\": \"TOTAL_ORDERS\",\n  \"operator\": \"GTE\",\n  \"value\": \"50\",\n  \"priority\": 1\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Benefits",
+      "item": [
+        {
+          "name": "Create Benefit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const json = pm.response.json();", "pm.collectionVariables.set('benefitId', json.data.id);"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/benefits",
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"PERCENTAGE_DISCOUNT\",\n  \"value\": \"7\",\n  \"configurationJson\": \"{}\"\n}" }
+          }
+        },
+        { "name": "Assign Benefit To Tier", "request": { "method": "POST", "url": "{{baseUrl}}/benefits/tiers/{{tierId}}/benefits/{{benefitId}}" } },
+        { "name": "Get Tier Benefits", "request": { "method": "GET", "url": "{{baseUrl}}/benefits/tiers/{{tierId}}" } }
+      ]
+    },
+    {
+      "name": "Memberships",
+      "item": [
+        {
+          "name": "Subscribe",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "subscribe-{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/memberships/subscribe",
+            "body": { "mode": "raw", "raw": "{\n  \"planId\": \"{{planId}}\",\n  \"tierId\": \"{{tierId}}\"\n}" }
+          }
+        },
+        { "name": "Current Membership", "request": { "method": "GET", "url": "{{baseUrl}}/memberships/current" } },
+        {
+          "name": "Upgrade",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "upgrade-{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/memberships/upgrade",
+            "body": { "mode": "raw", "raw": "{\n  \"tierId\": \"{{tierId}}\"\n}" }
+          }
+        },
+        {
+          "name": "Renew",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "renew-{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/memberships/renew",
+            "body": { "mode": "raw", "raw": "{\n  \"planId\": \"{{planId}}\"\n}" }
+          }
+        },
+        { "name": "History", "request": { "method": "GET", "url": "{{baseUrl}}/memberships/history" } }
+      ]
+    },
+    {
+      "name": "Metrics And Evaluation",
+      "item": [
+        {
+          "name": "Update Metrics",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/{{userId}}/metrics",
+            "body": { "mode": "raw", "raw": "{\n  \"totalOrders\": 25,\n  \"monthlySpend\": 16000,\n  \"currency\": \"INR\",\n  \"cohort\": \"vip\",\n  \"region\": \"south\",\n  \"loyaltyPoints\": 1500,\n  \"purchaseCategories\": \"grocery,beauty\",\n  \"membershipAgeDays\": 90\n}" }
+          }
+        },
+        { "name": "Get Metrics", "request": { "method": "GET", "url": "{{baseUrl}}/users/{{userId}}/metrics" } },
+        { "name": "Evaluate Tier", "request": { "method": "POST", "url": "{{baseUrl}}/users/{{userId}}/metrics/evaluate" } }
+      ]
+    },
+    {
+      "name": "Discounts",
+      "item": [
+        {
+          "name": "Preview Discount",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/discounts/preview",
+            "body": { "mode": "raw", "raw": "{\n  \"tierId\": \"{{tierId}}\",\n  \"orderAmount\": 2500,\n  \"category\": \"grocery\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}

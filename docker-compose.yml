@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: firstclub-membership-postgres
+    environment:
+      POSTGRES_DB: firstclub_membership
+      POSTGRES_USER: firstclub
+      POSTGRES_PASSWORD: firstclub
+    ports:
+      - "5432:5432"
+    volumes:
+      - firstclub-membership-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U firstclub -d firstclub_membership"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: firstclub-membership-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/firstclub_membership
+      DB_USERNAME: firstclub
+      DB_PASSWORD: firstclub
+      JWT_SECRET: firstclub-membership-super-secret-key-change-me-64-bytes-minimum
+      JWT_ISSUER: firstclub-membership
+      JWT_EXPIRATION_MINUTES: 120
+      BOOTSTRAP_ENABLED: true
+      BOOTSTRAP_ADMIN_EMAIL: admin@firstclub.local
+      BOOTSTRAP_ADMIN_PASSWORD: Admin@12345!
+    ports:
+      - "8080:8080"
+
+volumes:
+  firstclub-membership-data:

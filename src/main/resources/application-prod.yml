@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
+    com.firstclub.membership: INFO
+
+firstclub:
+  bootstrap:
+    enabled: false

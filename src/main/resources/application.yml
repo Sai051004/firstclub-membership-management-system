@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: firstclub-membership-program
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/firstclub_membership}
+    username: ${DB_USERNAME:firstclub}
+    password: ${DB_PASSWORD:firstclub}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: firstclub-membership-program
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+firstclub:
+  jwt:
+    secret: ${JWT_SECRET:firstclub-membership-super-secret-key-change-me-64-bytes-minimum}
+    issuer: ${JWT_ISSUER:firstclub-membership}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+  bootstrap:
+    enabled: ${BOOTSTRAP_ENABLED:true}
+    admin-email: ${BOOTSTRAP_ADMIN_EMAIL:admin@firstclub.local}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:Admin@12345!}

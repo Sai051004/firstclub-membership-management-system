@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:firstclub_membership;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  main:
+    allow-bean-definition-overriding: true
+
+firstclub:
+  bootstrap:
+    enabled: false
+  jwt:
+    secret: test-membership-super-secret-key-change-me-64-bytes-minimum
+    issuer: firstclub-test
+    expiration-minutes: 60
